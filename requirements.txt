@@ -1,0 +1,14 @@
+Django==5.0.6
+Pillow==10.4.0
+
+# PDF - fallback automático na view (WeasyPrint -> xhtml2pdf)
+xhtml2pdf==0.2.10
+reportlab==3.6.13
+html5lib==1.1
+pypdf==6.1.1
+python-bidi==0.6.6
+arabic-reshaper==3.0.0
+svglib==1.5.1
+
+# opcional: se o host tiver libs do sistema, será usado primeiro
+weasyprint==62.3

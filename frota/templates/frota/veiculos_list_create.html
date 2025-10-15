@@ -1,0 +1,29 @@
+{% extends 'frota/base.html' %}
+{% block content %}
+<h5>Veículos</h5>
+<div class="row">
+  <div class="col-md-5">
+    <div class="card card-body">
+      <form method="post">{% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-success">Salvar</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Placa</th><th>Modelo</th><th>Marca</th><th>Tipo</th><th>Secretaria</th><th>Empresa</th></tr></thead>
+      <tbody>
+        {% for v in veiculos %}
+          <tr>
+            <td>{{ v.placa }}</td><td>{{ v.modelo }}</td><td>{{ v.marca }}</td>
+            <td>{{ v.get_tipo_display }}</td><td>{{ v.secretaria.nome }}</td><td>{{ v.empresa }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">Nenhum veículo cadastrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

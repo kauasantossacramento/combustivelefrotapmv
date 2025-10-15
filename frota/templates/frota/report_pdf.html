@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; }
+    .header { display:flex; align-items:center; margin-bottom: 10px; }
+    .header img { height: 50px; margin-right: 10px; }
+    .title { font-size: 16px; font-weight: bold; }
+    .cards { display:flex; gap:10px; margin:10px 0; }
+    .card { padding:8px 10px; border:1px solid #ddd; border-radius:6px; }
+    table { width:100%; border-collapse: collapse; margin-top:10px; }
+    th, td { border:1px solid #999; padding:6px; }
+    th { background:#efefef; }
+    .footer { margin-top: 15px; font-size: 11px; color:#666; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    {% if emitente and emitente.logo %}<img src="{{ emitente.logo.url }}">{% endif %}
+    <div>
+      <div class="title">{{ emitente.nome|default:"Prefeitura Municipal" }}</div>
+      <div>{{ emitente.endereco }}</div>
+    </div>
+  </div>
+
+  <div><strong>Período:</strong> {{ inicio|date:"d/m/Y" }} à {{ fim|date:"d/m/Y" }}
+    {% if secretaria %} | <strong>Secretaria:</strong> {{ secretaria.nome }}{% else %} | Todas as secretarias{% endif %}
+  </div>
+
+  <div class="cards">
+    <div class="card"><strong>Total abastecimentos:</strong> R${{ total_abastecimentos|floatformat:2 }}</div>
+    <div class="card"><strong>Veículos alugados:</strong> {{ total_alugados }}</div>
+    <div class="card"><strong>Veículos oficiais:</strong> {{ total_oficiais }}</div>
+  </div>
+
+  <table>
+    <thead><tr>
+      <th>Placa</th><th>Data</th><th>Local de Abastecimento</th><th>Secretaria</th><th>Valor</th>
+    </tr></thead>
+    <tbody>
+      {% for a in abastecimentos %}
+      <tr>
+        <td>{{ a.veiculo.placa }}</td>
+        <td>{{ a.data_abastecimento|date:"d/m/Y" }}</td>
+        <td>{{ a.local }}</td>
+        <td>{{ a.secretaria.nome }}</td>
+        <td>R${{ a.valor|floatformat:2 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">Sem registros no período.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    Gerado em {{ hoje|date:"d/m/Y" }}.
+  </div>
+</body>
+</html>

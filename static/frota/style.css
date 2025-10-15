@@ -1,0 +1,4 @@
+/* frota/static/frota/style.css */
+.panel-red   { background: linear-gradient(90deg,#7b1111,#a83232); color:#fff; border:none; }
+.panel-green { background: linear-gradient(90deg,#2d6a2d,#49a749); color:#fff; border:none; }
+.panel-blue  { background: linear-gradient(90deg,#1c7aa5,#65b32b); color:#fff; border:none; }

@@ -1,0 +1,84 @@
+{% extends 'frota/base.html' %}
+{% block content %}
+<h5>Abastecimentos</h5>
+<div class="row">
+  <div class="col-md-5">
+    <div class="card card-body">
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-success">Registrar</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Placa</th><th>Data</th><th>Local</th><th>Secretaria</th><th>Valor</th><th>Comprovante</th></tr></thead>
+      <tbody>
+        {% for a in page_obj.object_list %}
+          <tr data-bs-toggle="modal" data-bs-target="#modalInfo{{ a.id }}" style="cursor:pointer">
+            <td>{{ a.veiculo.placa }}</td>
+            <td>{{ a.data_abastecimento|date:"d/m/Y" }}</td>
+            <td>{{ a.local }}</td>
+            <td>{{ a.secretaria.nome }}</td>
+            <td>R${{ a.valor|floatformat:2 }}</td>
+            <td>{% if a.comprovante %}<a href="{{ a.comprovante.url }}" target="_blank">Abrir</a>{% endif %}</td>
+          </tr>
+
+          <!-- Modal info -->
+          <div class="modal fade" id="modalInfo{{ a.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+              <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Detalhes do abastecimento</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                  <dl class="row">
+                    <dt class="col-sm-3">Placa</dt><dd class="col-sm-9">{{ a.veiculo.placa }}</dd>
+                    <dt class="col-sm-3">Data</dt><dd class="col-sm-9">{{ a.data_abastecimento|date:"d/m/Y" }}</dd>
+                    <dt class="col-sm-3">Local</dt><dd class="col-sm-9">{{ a.local }}</dd>
+                    <dt class="col-sm-3">Secretaria</dt><dd class="col-sm-9">{{ a.secretaria.nome }}</dd>
+                    <dt class="col-sm-3">Valor</dt><dd class="col-sm-9">R${{ a.valor|floatformat:2 }}</dd>
+                    <dt class="col-sm-3">Descrição</dt><dd class="col-sm-9">{{ a.descricao|default:"—" }}</dd>
+                    <dt class="col-sm-3">Comprovante</dt>
+                    <dd class="col-sm-9">{% if a.comprovante %}<a href="{{ a.comprovante.url }}" target="_blank">Abrir</a>{% else %}—{% endif %}</dd>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <tr><td colspan="6">Nenhum abastecimento registrado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <nav>
+      <ul class="pagination pagination-sm">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">»</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</div>
+
+{% if show_recent_modal %}
+<div class="modal fade show" id="recentModal" style="display:block" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Abastecimento recente</h5></div>
+      <div class="modal-body">
+        Foi detectado um abastecimento ontem para o veículo <strong>{{ recent_for.placa }}</strong>.<br>
+        Por favor, informe uma justificativa no campo "Descrição" e reenvie.
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-primary" href="">Ok, entendi</a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>
+{% endif %}
+{% endblock %}

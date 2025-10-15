@@ -1,0 +1,110 @@
+{% extends 'frota/base.html' %}
+{% block content %}
+<h6 class="text-muted mb-3">
+  {{ inicio|date:"F / Y"|upper }}
+</h6>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card panel-red text-white">
+      <div class="card-body">
+        <div class="fs-1 fw-bold">R${{ total_abastecimentos|floatformat:2 }}</div>
+        <div class="small opacity-75">total em abastecimentos no período</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card panel-green text-white">
+      <div class="card-body">
+        <div class="fs-1 fw-bold">{{ total_alugados }}</div>
+        <div class="small opacity-75">veículos alugados</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card panel-blue text-white">
+      <div class="card-body">
+        <div class="fs-1 fw-bold">{{ total_oficiais }}</div>
+        <div class="small opacity-75">veículos oficiais</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<form class="row gy-2 gx-2 align-items-end" method="get">
+  <div class="col-md-4">
+    <label class="form-label">Secretaria/setor</label>
+    <select class="form-select" name="secretaria">
+      <option value="">Todas</option>
+      {% for s in secretarias %}
+        <option value="{{ s.id }}" {% if secretaria_selecionada == s.id %}selected{% endif %}>{{ s.nome }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Início</label>
+    <input type="date" class="form-control" name="inicio" value="{{ inicio }}">
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Fim</label>
+    <input type="date" class="form-control" name="fim" value="{{ fim }}">
+  </div>
+  <div class="col-md-2 d-grid">
+    <button class="btn btn-outline-success">Aplicar</button>
+  </div>
+</form>
+
+<div class="d-flex justify-content-end mt-3">
+  <a class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalRelatorio">Gerar Relatório</a>
+</div>
+
+<!-- Modal Relatório -->
+<div class="modal fade" id="modalRelatorio" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="get" action="{% url 'report_pdf' %}">
+        <div class="modal-header"><h5 class="modal-title">Gerar Relatório</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label">Início</label>
+            <input type="date" class="form-control" name="inicio" value="{{ inicio }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Fim</label>
+            <input type="date" class="form-control" name="fim" value="{{ fim }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Secretaria</label>
+            <select class="form-select" name="secretaria">
+              <option value="todas">Todas</option>
+              {% for s in secretarias %}
+                <option value="{{ s.id }}">{{ s.nome }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="small text-muted">O PDF inclui logo/endereço do emitente, totais do período e tabela detalhada.</div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary">Gerar PDF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+<div class="row g-3">
+  <div class="col-md-4">
+    <a href="{% url 'secretarias' %}" class="btn btn-outline-success w-100 py-3">Setor e Secretaria</a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'veiculos' %}" class="btn btn-outline-success w-100 py-3">Veículos</a>
+  </div>
+  <div class="col-md-4">
+    <a href="{% url 'abastecimentos' %}" class="btn btn-outline-success w-100 py-3">Abastecer</a>
+  </div>
+</div>
+{% endblock %}
